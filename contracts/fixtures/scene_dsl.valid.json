@@ -1,0 +1,90 @@
+{
+  "dsl_version": "1.0.0",
+  "engine_type": "blender_3d",
+  "template_name": "mechanical_loop",
+  "seed": 42,
+  "render_profile": "balanced",
+  "resolution": { "width": 1080, "height": 1920 },
+  "fps": 30,
+  "duration_sec": 18.0,
+  "loop_seamless": true,
+  "samples": 32,
+  "palette": {
+    "background": "#14181F",
+    "primary": "#1E2430",
+    "secondary": "#4DA3FF",
+    "accent": "#E8A838",
+    "text": "#F5F7FA"
+  },
+  "camera": {
+    "move_type": "orbit",
+    "focal_length_mm": 50.0,
+    "distance": 8.5,
+    "elevation_deg": 24.0,
+    "orbit_revolutions": 1.0
+  },
+  "lighting": {
+    "preset": "studio_three_point",
+    "key_intensity": 800.0,
+    "fill_intensity": 320.0,
+    "rim_intensity": 520.0,
+    "ambient_strength": 0.4
+  },
+  "objects": [
+    {
+      "id": "main_brass_gear",
+      "kind": "gear",
+      "position": [0.0, 0.0, 0.0],
+      "rotation_deg": [0.0, 0.0, 0.0],
+      "scale": [1.8, 1.8, 0.5],
+      "color_role": "metallic_brass",
+      "metallic": 0.92,
+      "roughness": 0.22,
+      "motion_type": "rotate_continuous",
+      "motion_speed": 1.0
+    },
+    {
+      "id": "orbit_pendulum",
+      "kind": "pendulum",
+      "position": [0.0, 0.0, 2.2],
+      "rotation_deg": [0.0, 0.0, 0.0],
+      "scale": [0.8, 0.8, 0.8],
+      "color_role": "accent",
+      "metallic": 0.75,
+      "roughness": 0.28,
+      "motion_type": "oscillate",
+      "motion_speed": 2.0
+    }
+  ],
+  "overlays": [
+    {
+      "id": "hook_caption",
+      "text": "Watch the ratio lock at 0:09",
+      "start_ms": 200,
+      "end_ms": 2400,
+      "position_y_pct": 22.0,
+      "font_size_px": 54
+    }
+  ],
+  "audio_cues": [
+    {
+      "cue_id": "drone_base",
+      "cue_type": "ambient_drone",
+      "start_ms": 0,
+      "end_ms": 18000,
+      "gain_db": -20.0
+    },
+    {
+      "cue_id": "click_lock",
+      "cue_type": "mechanical_click",
+      "start_ms": 9000,
+      "end_ms": 9200,
+      "gain_db": -6.0
+    }
+  ],
+  "asset_ids": [
+    "procedural-blender-kit-v1",
+    "procedural-audio-synth-v1",
+    "windows-system-segoe-ui"
+  ]
+}

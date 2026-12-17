@@ -1,0 +1,76 @@
+# Viral Factory AI Studio — Docker Compose Parity Stack (PostgreSQL 17 + Self-Hosted n8n)
+# All ports strictly bound to 127.0.0.1 (loopback only). Zero Docker socket mounts.
+# Windows host GPU services (Lemonade, Blender, FFmpeg, Media Worker, Control API) run natively
+# on the Windows host; n8n reaches ONLY the HMAC-authenticated Control API via host.docker.internal.
+
+name: viralfactory-ai
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: vf_postgres
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${VF_PG_PORT:-5435}:5432"
+    environment:
+      POSTGRES_USER: ${VF_PG_USER:-viralfactory}
+      POSTGRES_PASSWORD: ${VF_PG_PASSWORD:?VF_PG_PASSWORD must be set in .env}
+      POSTGRES_DB: ${VF_PG_DB:-viralfactory}
+      TZ: UTC
+    volumes:
+      - vf_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${VF_PG_USER:-viralfactory} -d ${VF_PG_DB:-viralfactory}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: vf_n8n
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5678:5678"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      N8N_HOST: 127.0.0.1
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      N8N_LISTEN_ADDRESS: 0.0.0.0
+      GENERIC_TIMEZONE: ${VF_TIMEZONE:-Europe/Istanbul}
+      TZ: ${VF_TIMEZONE:-Europe/Istanbul}
+      N8N_ENCRYPTION_KEY: ${VF_N8N_ENCRYPTION_KEY:?VF_N8N_ENCRYPTION_KEY must be set in .env}
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: ${VF_PG_DB:-viralfactory}
+      DB_POSTGRESDB_USER: ${VF_PG_USER:-viralfactory}
+      DB_POSTGRESDB_PASSWORD: ${VF_PG_PASSWORD:?VF_PG_PASSWORD must be set in .env}
+      DB_POSTGRESDB_SCHEMA: n8n
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      NODES_EXCLUDE: '["n8n-nodes-base.executeCommand","n8n-nodes-base.ssh","n8n-nodes-base.readWriteFile","n8n-nodes-base.localFileTrigger"]'
+      VF_CONTROL_API_URL: http://host.docker.internal:${VF_API_PORT:-8787}
+      VF_WORKER_HMAC_SECRET: ${VF_WORKER_HMAC_SECRET:?VF_WORKER_HMAC_SECRET must be set in .env}
+      VF_N8N_WEBHOOK_SECRET: ${VF_N8N_WEBHOOK_SECRET:?VF_N8N_WEBHOOK_SECRET must be set in .env}
+    volumes:
+      - vf_n8n_data:/home/node/.n8n
+      - ../../workflows/n8n:/workflows:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  vf_pgdata:
+  vf_n8n_data:

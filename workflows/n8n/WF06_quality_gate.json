@@ -1,0 +1,324 @@
+{
+  "id": "vf-wf06-quality-gate",
+  "name": "WF06 — Independent Quality Gate (Tech + VLM + Rights + Viral)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "f4752627-58c6-57d0-af7d-c98378fbc5cf",
+      "name": "Schedule Every 10 Min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        240
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "notes": "QC_PENDING aşamasındaki master MP4'leri denetime alır / Polls QC_PENDING productions every 10m.",
+      "notesInFlow": true
+    },
+    {
+      "id": "37b2f349-ec8d-56b1-9bca-226d5d198b69",
+      "name": "Quality Gate Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        420
+      ],
+      "webhookId": "ed612a7c-0ef6-5594-ac62-5bdfb2e8f373",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vf-wf06-qc",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "notes": "Anında kalite kontrol başlatıcı / On-demand QC trigger. [Requires X-VF-Webhook-Secret]",
+      "notesInFlow": true
+    },
+    {
+      "id": "e36b1cc6-f9f7-59a2-b80e-cdf5c5c5746d",
+      "name": "Sign QC Pending Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        320
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function computeHmacSha256(secret, message) {\n  try {\n    const crypto = require('crypto');\n    return crypto.createHmac('sha256', String(secret)).update(String(message), 'utf8').digest('hex');\n  } catch (_) {\n    // Pure-JS UTF-8 + SHA-256 + HMAC-SHA256 fallback (byte-identical to Node crypto & Python hashlib)\n    function utf8Bytes(str) {\n      const out = [];\n      for (let i = 0; i < str.length; i++) {\n        let c = str.charCodeAt(i);\n        if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {\n          const c2 = str.charCodeAt(++i);\n          c = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);\n        }\n        if (c < 0x80) out.push(c);\n        else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));\n        else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));\n        else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));\n      }\n      return out;\n    }\n    function sha256Bytes(bytes) {\n      const K = [\n        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,\n        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,\n        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,\n        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,\n        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,\n        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,\n        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,\n        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2\n      ];\n      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];\n      const m = bytes.slice();\n      const bitLen = m.length * 8;\n      m.push(0x80);\n      while ((m.length % 64) !== 56) m.push(0);\n      const hi = Math.floor(bitLen / 0x100000000);\n      const lo = bitLen >>> 0;\n      m.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);\n      const w = new Int32Array(64);\n      const r = (x, n) => (x >>> n) | (x << (32 - n));\n      for (let i = 0; i < m.length; i += 64) {\n        for (let j = 0; j < 16; j++) w[j] = (m[i+j*4]<<24)|(m[i+j*4+1]<<16)|(m[i+j*4+2]<<8)|m[i+j*4+3];\n        for (let j = 16; j < 64; j++) {\n          const s0 = r(w[j-15],7)^r(w[j-15],18)^(w[j-15]>>>3);\n          const s1 = r(w[j-2],17)^r(w[j-2],19)^(w[j-2]>>>10);\n          w[j] = (w[j-16]+s0+w[j-7]+s1)|0;\n        }\n        let [a,b,c,d,e,f,g,h] = H;\n        for (let j = 0; j < 64; j++) {\n          const S1 = r(e,6)^r(e,11)^r(e,25);\n          const ch = (e&f)^((~e)&g);\n          const t1 = (h+S1+ch+K[j]+w[j])|0;\n          const S0 = r(a,2)^r(a,13)^r(a,22);\n          const maj = (a&b)^(a&c)^(b&c);\n          const t2 = (S0+maj)|0;\n          h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;\n        }\n        H = [(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];\n      }\n      const out = [];\n      for (const v of H) out.push((v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255);\n      return out;\n    }\n    let key = utf8Bytes(String(secret));\n    if (key.length > 64) key = sha256Bytes(key);\n    while (key.length < 64) key.push(0);\n    const ipad = key.map(b => b ^ 0x36);\n    const opad = key.map(b => b ^ 0x5c);\n    const inner = sha256Bytes(ipad.concat(utf8Bytes(String(message))));\n    const outer = sha256Bytes(opad.concat(inner));\n    return outer.map(b => b.toString(16).padStart(2, '0')).join('');\n  }\n}\n\nfunction makeNonce() {\n  try {\n    return require('crypto').randomBytes(16).toString('hex');\n  } catch (_) {\n    return Date.now().toString(16) + '-' + Math.random().toString(16).slice(2) + '-' + Math.random().toString(16).slice(2);\n  }\n}\n\nfunction assertWebhookSecretIfHttp() {\n  try {\n    const first = $input.first();\n    const j = first && first.json ? first.json : null;\n    if (j && j.headers && typeof j.headers === 'object') {\n      const expected = String($env.VF_N8N_WEBHOOK_SECRET || '').trim();\n      const hdrs = j.headers;\n      const provided = String(hdrs['x-vf-webhook-secret'] || hdrs['X-VF-Webhook-Secret'] || '').trim();\n      if (!expected || !provided || provided.length !== expected.length) {\n        throw new Error('UNAUTHORIZED_WEBHOOK: Missing or invalid X-VF-Webhook-Secret header');\n      }\n      let diff = 0;\n      for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ provided.charCodeAt(i);\n      if (diff !== 0) {\n        throw new Error('UNAUTHORIZED_WEBHOOK: Invalid X-VF-Webhook-Secret header');\n      }\n    }\n  } catch (err) {\n    if (String(err && err.message || '').startsWith('UNAUTHORIZED_WEBHOOK')) throw err;\n  }\n}\n\nfunction buildSignedRequest(path, payloadObj, method) {\n  assertWebhookSecretIfHttp();\n  const apiUrl = ($env.VF_CONTROL_API_URL || 'http://127.0.0.1:8787').replace(/\\/+$/, '');\n  const secret = $env.VF_WORKER_HMAC_SECRET || '';\n  const bodyJson = payloadObj === null || payloadObj === undefined ? '' : JSON.stringify(payloadObj);\n  const resolvedMethod = String(method || (payloadObj === null || payloadObj === undefined ? 'GET' : 'POST')).toUpperCase();\n  const timestamp = String(Math.floor(Date.now() / 1000));\n  const nonce = makeNonce();\n  const signature = computeHmacSha256(secret, `${timestamp}.${nonce}.${resolvedMethod}.${path}.${bodyJson}`);\n  return {\n    apiUrl,\n    url: `${apiUrl}${path}`,\n    path,\n    bodyJson,\n    timestamp,\n    nonce,\n    signature,\n  };\n}\n\nreturn [{ json: buildSignedRequest('/api/v1/productions?status=QC_PENDING&limit=5', null) }];"
+      },
+      "notes": "QC bekleyen üretimleri imzalı sorgular / Queries QC_PENDING productions.",
+      "notesInFlow": true
+    },
+    {
+      "id": "5f7d4aeb-1090-5ead-a7d3-7cff6bf7ae5a",
+      "name": "Fetch QC_PENDING Productions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        320
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-VF-Timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "X-VF-Signature",
+              "value": "={{ $json.signature }}"
+            },
+            {
+              "name": "X-VF-Nonce",
+              "value": "={{ $json.nonce }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "notes": "Denetim bekleyen üretimleri alır / Fetches QC_PENDING productions.",
+      "notesInFlow": true,
+      "retryOnFail": false,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "fad61927-7986-5e87-9ab4-b045a1f11c3a",
+      "name": "Build Independent QC Jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        320
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function computeHmacSha256(secret, message) {\n  try {\n    const crypto = require('crypto');\n    return crypto.createHmac('sha256', String(secret)).update(String(message), 'utf8').digest('hex');\n  } catch (_) {\n    // Pure-JS UTF-8 + SHA-256 + HMAC-SHA256 fallback (byte-identical to Node crypto & Python hashlib)\n    function utf8Bytes(str) {\n      const out = [];\n      for (let i = 0; i < str.length; i++) {\n        let c = str.charCodeAt(i);\n        if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {\n          const c2 = str.charCodeAt(++i);\n          c = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);\n        }\n        if (c < 0x80) out.push(c);\n        else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));\n        else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));\n        else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));\n      }\n      return out;\n    }\n    function sha256Bytes(bytes) {\n      const K = [\n        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,\n        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,\n        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,\n        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,\n        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,\n        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,\n        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,\n        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2\n      ];\n      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];\n      const m = bytes.slice();\n      const bitLen = m.length * 8;\n      m.push(0x80);\n      while ((m.length % 64) !== 56) m.push(0);\n      const hi = Math.floor(bitLen / 0x100000000);\n      const lo = bitLen >>> 0;\n      m.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);\n      const w = new Int32Array(64);\n      const r = (x, n) => (x >>> n) | (x << (32 - n));\n      for (let i = 0; i < m.length; i += 64) {\n        for (let j = 0; j < 16; j++) w[j] = (m[i+j*4]<<24)|(m[i+j*4+1]<<16)|(m[i+j*4+2]<<8)|m[i+j*4+3];\n        for (let j = 16; j < 64; j++) {\n          const s0 = r(w[j-15],7)^r(w[j-15],18)^(w[j-15]>>>3);\n          const s1 = r(w[j-2],17)^r(w[j-2],19)^(w[j-2]>>>10);\n          w[j] = (w[j-16]+s0+w[j-7]+s1)|0;\n        }\n        let [a,b,c,d,e,f,g,h] = H;\n        for (let j = 0; j < 64; j++) {\n          const S1 = r(e,6)^r(e,11)^r(e,25);\n          const ch = (e&f)^((~e)&g);\n          const t1 = (h+S1+ch+K[j]+w[j])|0;\n          const S0 = r(a,2)^r(a,13)^r(a,22);\n          const maj = (a&b)^(a&c)^(b&c);\n          const t2 = (S0+maj)|0;\n          h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;\n        }\n        H = [(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];\n      }\n      const out = [];\n      for (const v of H) out.push((v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255);\n      return out;\n    }\n    let key = utf8Bytes(String(secret));\n    if (key.length > 64) key = sha256Bytes(key);\n    while (key.length < 64) key.push(0);\n    const ipad = key.map(b => b ^ 0x36);\n    const opad = key.map(b => b ^ 0x5c);\n    const inner = sha256Bytes(ipad.concat(utf8Bytes(String(message))));\n    const outer = sha256Bytes(opad.concat(inner));\n    return outer.map(b => b.toString(16).padStart(2, '0')).join('');\n  }\n}\n\nfunction makeNonce() {\n  try {\n    return require('crypto').randomBytes(16).toString('hex');\n  } catch (_) {\n    return Date.now().toString(16) + '-' + Math.random().toString(16).slice(2) + '-' + Math.random().toString(16).slice(2);\n  }\n}\n\nfunction assertWebhookSecretIfHttp() {\n  try {\n    const first = $input.first();\n    const j = first && first.json ? first.json : null;\n    if (j && j.headers && typeof j.headers === 'object') {\n      const expected = String($env.VF_N8N_WEBHOOK_SECRET || '').trim();\n      const hdrs = j.headers;\n      const provided = String(hdrs['x-vf-webhook-secret'] || hdrs['X-VF-Webhook-Secret'] || '').trim();\n      if (!expected || !provided || provided.length !== expected.length) {\n        throw new Error('UNAUTHORIZED_WEBHOOK: Missing or invalid X-VF-Webhook-Secret header');\n      }\n      let diff = 0;\n      for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ provided.charCodeAt(i);\n      if (diff !== 0) {\n        throw new Error('UNAUTHORIZED_WEBHOOK: Invalid X-VF-Webhook-Secret header');\n      }\n    }\n  } catch (err) {\n    if (String(err && err.message || '').startsWith('UNAUTHORIZED_WEBHOOK')) throw err;\n  }\n}\n\nfunction buildSignedRequest(path, payloadObj, method) {\n  assertWebhookSecretIfHttp();\n  const apiUrl = ($env.VF_CONTROL_API_URL || 'http://127.0.0.1:8787').replace(/\\/+$/, '');\n  const secret = $env.VF_WORKER_HMAC_SECRET || '';\n  const bodyJson = payloadObj === null || payloadObj === undefined ? '' : JSON.stringify(payloadObj);\n  const resolvedMethod = String(method || (payloadObj === null || payloadObj === undefined ? 'GET' : 'POST')).toUpperCase();\n  const timestamp = String(Math.floor(Date.now() / 1000));\n  const nonce = makeNonce();\n  const signature = computeHmacSha256(secret, `${timestamp}.${nonce}.${resolvedMethod}.${path}.${bodyJson}`);\n  return {\n    apiUrl,\n    url: `${apiUrl}${path}`,\n    path,\n    bodyJson,\n    timestamp,\n    nonce,\n    signature,\n  };\n}\n\nconst raw = $input.first().json || {};\nconst items = Array.isArray(raw) ? raw : (raw.items || raw.productions || []);\nif (!items.length) {\n  return [{ json: { hasItems: false } }];\n}\nreturn items.map(prod => {\n  const rev = prod.current_revision || 1;\n  const payload = {\n    production_id: prod.id,\n    job_type: 'qc',\n    priority: 30,\n    requires_gpu: false,\n    idempotency_key: `qc:${prod.id}:r${rev}`,\n    payload: { checks: ['technical_ffprobe_opencv', 'visual_vlm_gate', 'rights_license_policy', 'viral_heuristic'] },\n  };\n  return { json: { hasItems: true, production_id: prod.id, ...buildSignedRequest('/api/v1/jobs/enqueue', payload) } };\n});"
+      },
+      "notes": "Teknik FFprobe/OpenCV, VLM kapısı (QC-05), hak/politika (QC-04) ve viral puanlama işini kurar.",
+      "notesInFlow": true
+    },
+    {
+      "id": "cc3906bf-0598-52df-be3f-1ce3e8d35424",
+      "name": "Has QC Pending?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1180,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e47c57e2-ac71-5308-9468-8f8a54511805",
+              "leftValue": "={{ $json.hasItems }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "Denetim bekleyen video var mı? / Checks for QC_PENDING productions.",
+      "notesInFlow": true
+    },
+    {
+      "id": "369776b2-ecdb-59a9-8440-ea275d5a599f",
+      "name": "Enqueue Quality Gate Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-VF-Timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "X-VF-Signature",
+              "value": "={{ $json.signature }}"
+            },
+            {
+              "name": "X-VF-Nonce",
+              "value": "={{ $json.nonce }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.bodyJson }}"
+      },
+      "notes": "Bağımsız kalite kontrol işini kuyruğa yazar / Enqueues independent QC job.",
+      "notesInFlow": true,
+      "retryOnFail": false,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "42f0e88d-c2af-52a5-adfd-a49dcb556bfe",
+      "name": "No QC Pending",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        420
+      ],
+      "parameters": {},
+      "notes": "QC bekleyen video yok / Idle.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Schedule Every 10 Min": {
+      "main": [
+        [
+          {
+            "node": "Sign QC Pending Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quality Gate Webhook": {
+      "main": [
+        [
+          {
+            "node": "Sign QC Pending Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign QC Pending Query": {
+      "main": [
+        [
+          {
+            "node": "Fetch QC_PENDING Productions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch QC_PENDING Productions": {
+      "main": [
+        [
+          {
+            "node": "Build Independent QC Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Independent QC Jobs": {
+      "main": [
+        [
+          {
+            "node": "Has QC Pending?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has QC Pending?": {
+      "main": [
+        [
+          {
+            "node": "Enqueue Quality Gate Job",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No QC Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Istanbul",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "errorWorkflow": "vf-wf13-error-handler"
+  },
+  "versionId": "138174ef-315b-5ce3-a7d6-fe6f626890b3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "viral-factory-ai-studio"
+  },
+  "tags": [
+    {
+      "id": "d3383580-ded5-51c7-b77a-2dd58746746e",
+      "name": "viral-factory"
+    },
+    {
+      "id": "298c2011-dfe3-5c8a-a835-96c3c91d4da3",
+      "name": "quality"
+    }
+  ]
+}

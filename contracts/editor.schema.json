@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://viralfactory.local/contracts/editor.schema.json",
+  "title": "EditorOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_role",
+    "master_spec",
+    "timeline_cuts",
+    "subtitles",
+    "poster_frame_ms",
+    "platform_variants",
+    "asset_ids"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "agent_role": { "type": "string", "const": "editor" },
+    "master_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "fps", "video_codec", "audio_codec", "pix_fmt", "crf"],
+      "properties": {
+        "width": { "type": "integer", "const": 1080 },
+        "height": { "type": "integer", "const": 1920 },
+        "fps": { "type": "integer", "enum": [24, 30, 60] },
+        "video_codec": { "type": "string", "enum": ["h264", "h264_nvenc", "libx264"] },
+        "audio_codec": { "type": "string", "enum": ["aac"] },
+        "pix_fmt": { "type": "string", "const": "yuv420p" },
+        "crf": { "type": "integer", "minimum": 14, "maximum": 28 }
+      }
+    },
+    "timeline_cuts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cut_id", "source_clip", "in_ms", "out_ms", "transition", "transition_ms"],
+        "properties": {
+          "cut_id": { "type": "string", "minLength": 2, "maxLength": 48 },
+          "source_clip": { "type": "string", "minLength": 2, "maxLength": 120 },
+          "in_ms": { "type": "integer", "minimum": 0, "maximum": 59900 },
+          "out_ms": { "type": "integer", "minimum": 100, "maximum": 60000 },
+          "transition": { "type": "string", "enum": ["cut", "crossfade", "dip_to_black"] },
+          "transition_ms": { "type": "integer", "minimum": 0, "maximum": 1000 }
+        }
+      }
+    },
+    "subtitles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "safe_zone_top_pct", "safe_zone_bottom_pct", "safe_zone_right_pct", "font_asset_id", "max_chars_per_line", "entries"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "safe_zone_top_pct": { "type": "number", "minimum": 14.0, "maximum": 25.0 },
+        "safe_zone_bottom_pct": { "type": "number", "minimum": 22.0, "maximum": 35.0 },
+        "safe_zone_right_pct": { "type": "number", "minimum": 12.0, "maximum": 20.0 },
+        "font_asset_id": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "max_chars_per_line": { "type": "integer", "minimum": 12, "maximum": 36 },
+        "entries": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["start_ms", "end_ms", "text", "y_pct"],
+            "properties": {
+              "start_ms": { "type": "integer", "minimum": 0, "maximum": 59900 },
+              "end_ms": { "type": "integer", "minimum": 100, "maximum": 60000 },
+              "text": { "type": "string", "minLength": 1, "maxLength": 140 },
+              "y_pct": { "type": "number", "minimum": 15.0, "maximum": 76.0 }
+            }
+          }
+        }
+      }
+    },
+    "poster_frame_ms": { "type": "integer", "minimum": 0, "maximum": 60000 },
+    "platform_variants": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["platform", "aspect_ratio", "max_duration_sec", "filename_suffix"],
+        "properties": {
+          "platform": { "type": "string", "enum": ["youtube", "instagram", "tiktok"] },
+          "aspect_ratio": { "type": "string", "const": "9:16" },
+          "max_duration_sec": { "type": "integer", "minimum": 5, "maximum": 60 },
+          "filename_suffix": { "type": "string", "minLength": 2, "maxLength": 40 }
+        }
+      }
+    },
+    "asset_ids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": { "type": "string", "minLength": 2, "maxLength": 128 }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+name: Studio checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: studio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m ruff check --select F821,F822,F823
+      - run: python -m compileall -q apps/control-api engines services scripts tests vf_core
+      - run: npm ci
+        working-directory: apps/studio
+      - run: npm run build
+        working-directory: apps/studio
+      - run: npm test -- --maxWorkers=2 --minWorkers=1
+        working-directory: apps/studio
+      - run: python scripts/check_preview.py
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: npm ci
+        working-directory: apps/studio
+      - run: npm run build
+        working-directory: apps/studio
+      - name: Build local Windows package without publishing
+        shell: pwsh
+        run: ./scripts/build_windows_release.ps1

@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://viralfactory.local/contracts/learning_analyst.schema.json",
+  "title": "LearningAnalystOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_role",
+    "sample_size",
+    "min_sample_size_required",
+    "sufficient_data",
+    "causation_disclaimer",
+    "observations",
+    "proposed_experiments",
+    "proposed_strategy_changes",
+    "security_settings_untouched",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "agent_role": { "type": "string", "const": "learning_analyst" },
+    "sample_size": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+    "min_sample_size_required": { "type": "integer", "minimum": 5, "maximum": 1000 },
+    "sufficient_data": { "type": "boolean" },
+    "causation_disclaimer": { "type": "string", "minLength": 15, "maxLength": 400 },
+    "observations": {
+      "type": "array",
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["metric_name", "cohort_a", "cohort_b", "delta_pct", "sample_size", "confidence"],
+        "properties": {
+          "metric_name": { "type": "string", "minLength": 2, "maxLength": 64 },
+          "cohort_a": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "cohort_b": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "delta_pct": { "type": ["number", "null"], "minimum": -1000.0, "maximum": 10000.0 },
+          "sample_size": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+          "confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+        }
+      }
+    },
+    "proposed_experiments": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "hypothesis",
+          "variable_name",
+          "control_value",
+          "variant_value",
+          "target_metric",
+          "min_sample_size"
+        ],
+        "properties": {
+          "name": { "type": "string", "minLength": 3, "maxLength": 180 },
+          "hypothesis": { "type": "string", "minLength": 10, "maxLength": 400 },
+          "variable_name": {
+            "type": "string",
+            "enum": ["hook_style", "duration_band", "camera_style", "pacing", "post_slot", "template_rotation"]
+          },
+          "control_value": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "variant_value": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "target_metric": { "type": "string", "minLength": 2, "maxLength": 64 },
+          "min_sample_size": { "type": "integer", "minimum": 10, "maximum": 1000 }
+        }
+      }
+    },
+    "proposed_strategy_changes": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["parameter", "current_value", "proposed_value", "reversible", "rationale"],
+        "properties": {
+          "parameter": {
+            "type": "string",
+            "enum": ["hook_style", "duration_band", "camera_style", "pacing", "template_rotation", "post_slot"]
+          },
+          "current_value": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "proposed_value": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "reversible": { "type": "boolean", "const": true },
+          "rationale": { "type": "string", "minLength": 10, "maxLength": 400 }
+        }
+      }
+    },
+    "security_settings_untouched": { "type": "boolean", "const": true },
+    "summary": { "type": "string", "minLength": 5, "maxLength": 1000 }
+  }
+}

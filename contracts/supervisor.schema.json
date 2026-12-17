@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://viralfactory.local/contracts/supervisor.schema.json",
+  "title": "SupervisorOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_role",
+    "production_id",
+    "revision_number",
+    "gate_decision",
+    "qc_decision",
+    "recommended_fix_stage",
+    "allow_auto_revision",
+    "human_review_required",
+    "reasons",
+    "action_directives",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "agent_role": { "type": "string", "const": "supervisor" },
+    "production_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "revision_number": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "gate_decision": {
+      "type": "string",
+      "enum": [
+        "BLOCKED",
+        "NEEDS_REVIEW",
+        "TARGETED_REVISION",
+        "ELIGIBLE_FOR_PLATFORM_POLICY_CHECK"
+      ]
+    },
+    "qc_decision": { "type": "string", "enum": ["pass", "revise", "needs_review", "blocked"] },
+    "recommended_fix_stage": {
+      "type": ["string", "null"],
+      "enum": ["script", "scene", "audio", "editing", "encode", "rights", null]
+    },
+    "allow_auto_revision": { "type": "boolean" },
+    "human_review_required": { "type": "boolean" },
+    "reasons": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": { "type": "string", "minLength": 3, "maxLength": 300 }
+    },
+    "action_directives": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stage", "instruction", "finding_refs"],
+        "properties": {
+          "stage": { "type": "string", "enum": ["script", "scene", "audio", "editing", "encode", "rights"] },
+          "instruction": { "type": "string", "minLength": 5, "maxLength": 400 },
+          "finding_refs": {
+            "type": "array",
+            "maxItems": 10,
+            "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+          }
+        }
+      }
+    },
+    "summary": { "type": "string", "minLength": 5, "maxLength": 1000 }
+  }
+}

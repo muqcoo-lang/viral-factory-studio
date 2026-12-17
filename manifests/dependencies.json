@@ -1,0 +1,120 @@
+{
+  "manifest_version": "3.0.0",
+  "updated_at_utc": "2026-12-07T07:00:00Z",
+  "policy": {
+    "zero_unconsented_downloads": true,
+    "sha256_verification_required": true,
+    "never_disable_windows_security": true,
+    "commercial_excluded_components": ["n8n"]
+  },
+  "components": [
+    {
+      "component_key": "postgresql_17",
+      "display_name": "PostgreSQL 17 Taşınabilir Veritabanı",
+      "category": "core_runtime",
+      "required": true,
+      "required_min_version": "17.0",
+      "license_name": "PostgreSQL License (Commercial-Safe)",
+      "required_privilege": "standard_user",
+      "download_size_mb": 215.0,
+      "source_url": "https://get.enterprisedb.com/postgresql/postgresql-17.2-1-windows-x64-binaries.zip",
+      "remediation_tr": "Sistem Merkezi > Onar veya scripts/setup.ps1 üzerinden taşınabilir PostgreSQL 17 ikililerini doğrulayın."
+    },
+    {
+      "component_key": "ffmpeg_ffprobe",
+      "display_name": "FFmpeg & FFprobe Medya Motoru",
+      "category": "media_engine",
+      "required": true,
+      "required_min_version": "7.0",
+      "license_name": "LGPL / GPL (Harici Alt Süreç — Commercial-Safe)",
+      "required_privilege": "standard_user",
+      "download_size_mb": 95.0,
+      "source_url": "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip",
+      "remediation_tr": "runtime/ffmpeg/bin içine FFmpeg ve FFprobe kurulumunu onaylayın."
+    },
+    {
+      "component_key": "blender_4_5_lts",
+      "display_name": "Blender 4.5 LTS (3B Sinematik Render Motoru)",
+      "category": "render_engine",
+      "required": true,
+      "required_min_version": "4.5.0",
+      "license_name": "GNU GPLv3 (Harici CLI Süreci — Commercial-Safe)",
+      "required_privilege": "standard_user",
+      "download_size_mb": 385.0,
+      "source_url": "https://download.blender.org/release/Blender4.5/blender-4.5.0-windows-x64.zip",
+      "remediation_tr": "3B animasyon üretimi için Blender 4.5 LTS taşınabilir kurulumunu onaylayın."
+    },
+    {
+      "component_key": "webview2_runtime",
+      "display_name": "Microsoft Edge WebView2 Çalışma Zamanı",
+      "category": "desktop_shell",
+      "required": true,
+      "required_min_version": "110.0",
+      "license_name": "Microsoft Edge WebView2 Redistributable",
+      "required_privilege": "standard_user_or_admin",
+      "download_size_mb": 140.0,
+      "source_url": "https://go.microsoft.com/fwlink/p/?LinkId=2124703",
+      "remediation_tr": "Windows 11 ile yerleşik gelir; eksikse resmi Microsoft Evergreen WebView2 kurulumu önerilir."
+    },
+    {
+      "component_key": "voice_ema_lightning",
+      "display_name": "EMA Lightning Türkçe TTS (Birincil Hızlı Anlatıcı)",
+      "category": "voice_ai",
+      "required": true,
+      "required_min_version": "1.0",
+      "license_name": "Apache-2.0 (Kod & Ağırlıklar — Commercial-Safe)",
+      "required_privilege": "standard_user",
+      "download_size_mb": 850.0,
+      "source_url": "https://huggingface.co/canberkkkkkk/ema-lightning",
+      "remediation_tr": "runtime/tts_envs/ema sanal ortamı ve önbellek modellerini doğrulayın."
+    },
+    {
+      "component_key": "voice_chatterbox_v3",
+      "display_name": "Chatterbox Multilingual V3 (Duygulu & Zero-Shot Ses Klonlama)",
+      "category": "voice_ai",
+      "required": false,
+      "required_min_version": "0.1.7",
+      "license_name": "MIT (Kod & Ağırlıklar — Commercial-Safe, Arşivli)",
+      "required_privilege": "standard_user",
+      "download_size_mb": 1950.0,
+      "source_url": "https://github.com/resemble-ai/chatterbox",
+      "remediation_tr": "Kendi sesinizi klonlamak ve yüksek duygulu anlatım için önerilir (NVIDIA GPU 6+ GB VRAM)."
+    },
+    {
+      "component_key": "voice_moss_nano_onnx",
+      "display_name": "MOSS-TTS-Nano 100M ONNX (GPU'suz CPU 48kHz Yedek)",
+      "category": "voice_ai",
+      "required": false,
+      "required_min_version": "1.0",
+      "license_name": "Apache-2.0 (Kod & ONNX Ağırlıklar — Commercial-Safe)",
+      "required_privilege": "standard_user",
+      "download_size_mb": 420.0,
+      "source_url": "https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Nano-100M-ONNX",
+      "remediation_tr": "GPU olmayan bilgisayarlarda CPU üzerinden deneysel seslendirme/klonlama sağlar."
+    },
+    {
+      "component_key": "whisper_asr",
+      "display_name": "Faster-Whisper Yerel Türkçe ASR & Altyazı Hizalama",
+      "category": "qc_audio",
+      "required": true,
+      "required_min_version": "1.0",
+      "license_name": "MIT (Commercial-Safe)",
+      "required_privilege": "standard_user",
+      "download_size_mb": 490.0,
+      "source_url": "https://huggingface.co/Systran/faster-whisper-small",
+      "remediation_tr": "Türkçe doğruluk ve kelime bazlı altyazı senkronizasyonu için gereklidir."
+    },
+    {
+      "component_key": "lemonade_local_llm",
+      "display_name": "Lemonade Yerel LLM Sunucusu (Opsiyonel Senaryo Zekâsı)",
+      "category": "llm_optional",
+      "required": false,
+      "required_min_version": "1.0",
+      "license_name": "Kullanıcı Yerel Kurulumu (Mevcut Kurulum Korunur)",
+      "required_privilege": "standard_user",
+      "download_size_mb": 0.0,
+      "source_url": "http://127.0.0.1:13305",
+      "remediation_tr": "Mevcut Lemonade Server kurulumunuz korunur; kapalıysa şablon tabanlı yerel üretim çalışmaya devam eder."
+    }
+  ]
+}

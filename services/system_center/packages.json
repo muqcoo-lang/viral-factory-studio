@@ -1,0 +1,112 @@
+{
+  "ffmpeg": [
+    [
+      "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip",
+      "ffmpeg-9.1-essentials_build.zip",
+      119467219,
+      "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd"
+    ]
+  ],
+  "blender": [
+    [
+      "https://download.blender.org/release/Blender4.5/blender-4.5.18-windows-x64.zip",
+      "blender-4.5.18-windows-x64.zip",
+      398359975,
+      "a30713554b8fe83e92114d7792a75cbc5204333b6edd886852c82195572a6c34"
+    ]
+  ],
+  "qwen4b": [
+    [
+      "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf",
+      "Qwen3-4B-Q4_K_M.gguf",
+      2497280256,
+      "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+    ]
+  ],
+  "qwen8b": [
+    [
+      "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q4_K_M.gguf",
+      "Qwen3-8B-Q4_K_M.gguf",
+      5027783488,
+      "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+    ]
+  ],
+  "wan22_ti2v_5b_q4": [
+    [
+      "https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF/resolve/57437632ddd08bdcbd1508c866aa22e126ed51d2/Wan2.2-TI2V-5B-Q4_K_M.gguf",
+      "Wan2.2-TI2V-5B-Q4_K_M.gguf",
+      3433116000,
+      "95b19697b7f98e65b0a543640e9ca7b4dfec32e2a6e3731e8e10708be52655e2"
+    ]
+  ],
+  "wan22_ti2v_5b_q5": [
+    [
+      "https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF/resolve/57437632ddd08bdcbd1508c866aa22e126ed51d2/Wan2.2-TI2V-5B-Q5_K_M.gguf",
+      "Wan2.2-TI2V-5B-Q5_K_M.gguf",
+      3810603360,
+      "4424633a876511b9be58a41119f7c9d762ea92b3cb74649cdb43cac850e42dba"
+    ]
+  ],
+  "umt5_xxl_q4": [
+    [
+      "https://huggingface.co/city96/umt5-xxl-encoder-gguf/resolve/b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7/umt5-xxl-encoder-Q4_K_M.gguf",
+      "umt5-xxl-encoder-Q4_K_M.gguf",
+      3655145312,
+      "17cf97a5bbbc60a646d6105b832b6f657ce904a8a1ad970e4b59df0c67584a40"
+    ]
+  ],
+  "wan22_vae": [
+    [
+      "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/vae/wan2.2_vae.safetensors",
+      "wan2.2_vae.safetensors",
+      1409400960,
+      "e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156"
+    ]
+  ],
+  "realesrgan_x4plus": [
+    [
+      "https://huggingface.co/amd/realesrgan-x4plus/resolve/bda69abcaf525425b371622349e975245ae090c2/RealESRGAN_x4plus.pth",
+      "RealESRGAN_x4plus.pth",
+      67040989,
+      "4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1"
+    ]
+  ],
+  "vox": [
+    [
+      "https://huggingface.co/openbmb/VoxCPM2/resolve/7936080b41163874f38610f46f438e2c0757f9fd/audiovae.pth",
+      "audiovae.pth",
+      376951122,
+      "94b5d51e107e0507d4acc976cfdadb64edd6fd06d1f751dadbf2fd1594274bf1"
+    ],
+    [
+      "https://huggingface.co/openbmb/VoxCPM2/resolve/7936080b41163874f38610f46f438e2c0757f9fd/model.safetensors",
+      "model.safetensors",
+      4580080592,
+      "f7f964cfa9da23653baec6e6f7750719977ad944ed9f95fe52fe3a620506891d"
+    ],
+    [
+      "https://huggingface.co/openbmb/VoxCPM2/resolve/7936080b41163874f38610f46f438e2c0757f9fd/config.json",
+      "config.json",
+      4336,
+      "405f0dcd92f7feba6011ed4eac5c8d4f74cba9712f07fd5cfa3063bbdd95402c"
+    ],
+    [
+      "https://huggingface.co/openbmb/VoxCPM2/resolve/7936080b41163874f38610f46f438e2c0757f9fd/special_tokens_map.json",
+      "special_tokens_map.json",
+      1632,
+      "068594063e37662c02b21acf42ebb334ef6a74fb810e68a2368f88f08351de76"
+    ],
+    [
+      "https://huggingface.co/openbmb/VoxCPM2/resolve/7936080b41163874f38610f46f438e2c0757f9fd/tokenizer.json",
+      "tokenizer.json",
+      3676772,
+      "f8984687e4a92a3503d521396d454b7d68e9fdaab2a0288eb3536c7c1aa4bc20"
+    ],
+    [
+      "https://huggingface.co/openbmb/VoxCPM2/resolve/7936080b41163874f38610f46f438e2c0757f9fd/tokenizer_config.json",
+      "tokenizer_config.json",
+      5059,
+      "e78a3ebb48a0b9437efd1823b6b726c823da89e49dd8bcc90c02419d9baa772b"
+    ]
+  ]
+}

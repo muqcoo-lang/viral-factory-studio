@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://viralfactory.local/contracts/technical_director.schema.json",
+  "title": "TechnicalDirectorOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_role",
+    "hardware_check",
+    "engine_type",
+    "render_profile",
+    "scene_dsl",
+    "required_asset_ids",
+    "risk_mitigations"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "agent_role": { "type": "string", "const": "technical_director" },
+    "hardware_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target_gpu", "max_vram_mb", "estimated_vram_mb", "estimated_render_sec", "within_limits", "notes"],
+      "properties": {
+        "target_gpu": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "max_vram_mb": { "type": "integer", "minimum": 1024, "maximum": 65536 },
+        "estimated_vram_mb": { "type": "integer", "minimum": 128, "maximum": 65536 },
+        "estimated_render_sec": { "type": "number", "minimum": 1.0, "maximum": 3600.0 },
+        "within_limits": { "type": "boolean" },
+        "notes": { "type": "string", "minLength": 3, "maxLength": 400 }
+      }
+    },
+    "engine_type": { "type": "string", "enum": ["blender_3d", "animation_2d"] },
+    "render_profile": { "type": "string", "enum": ["preview", "balanced", "premium"] },
+    "scene_dsl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dsl_version",
+        "engine_type",
+        "template_name",
+        "seed",
+        "render_profile",
+        "resolution",
+        "fps",
+        "duration_sec",
+        "loop_seamless",
+        "samples",
+        "palette",
+        "camera",
+        "lighting",
+        "objects",
+        "overlays",
+        "audio_cues",
+        "asset_ids"
+      ],
+      "properties": {
+        "dsl_version": { "type": "string", "const": "1.0.0" },
+        "engine_type": { "type": "string", "enum": ["blender_3d", "animation_2d"] },
+        "template_name": {
+          "type": "string",
+          "enum": [
+            "mechanical_loop",
+            "marble_physics",
+            "planet_scale",
+            "miniature_diorama",
+            "robot_story",
+            "exploded_assembly",
+            "kinetic_typography",
+            "data_explainer",
+            "minimal_infographic"
+          ]
+        },
+        "seed": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+        "render_profile": { "type": "string", "enum": ["preview", "balanced", "premium"] },
+        "resolution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["width", "height"],
+          "properties": {
+            "width": { "type": "integer", "minimum": 360, "maximum": 2160 },
+            "height": { "type": "integer", "minimum": 640, "maximum": 3840 }
+          }
+        },
+        "fps": { "type": "integer", "enum": [24, 30, 60] },
+        "duration_sec": { "type": "number", "minimum": 3.0, "maximum": 60.0 },
+        "loop_seamless": { "type": "boolean" },
+        "samples": { "type": "integer", "minimum": 4, "maximum": 256 },
+        "palette": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["background", "primary", "secondary", "accent", "text"],
+          "properties": {
+            "background": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "primary": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "secondary": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "accent": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "text": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+          }
+        },
+        "camera": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["move_type", "focal_length_mm", "distance", "elevation_deg"],
+          "properties": {
+            "move_type": { "type": "string", "enum": ["static", "orbit", "dolly_in", "dolly_out", "pan", "tilt", "tracking", "crane"] },
+            "focal_length_mm": { "type": "number", "minimum": 18.0, "maximum": 135.0 },
+            "distance": { "type": "number", "minimum": 1.0, "maximum": 80.0 },
+            "elevation_deg": { "type": "number", "minimum": -85.0, "maximum": 85.0 },
+            "orbit_revolutions": { "type": "number", "minimum": 0.0, "maximum": 4.0 }
+          }
+        },
+        "lighting": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["preset", "key_intensity", "fill_intensity", "rim_intensity"],
+          "properties": {
+            "preset": { "type": "string", "enum": ["studio_three_point", "dramatic_rim", "soft_architectural", "high_contrast_lab", "flat_editorial"] },
+            "key_intensity": { "type": "number", "minimum": 0.1, "maximum": 5000.0 },
+            "fill_intensity": { "type": "number", "minimum": 0.0, "maximum": 3000.0 },
+            "rim_intensity": { "type": "number", "minimum": 0.0, "maximum": 3000.0 },
+            "ambient_strength": { "type": "number", "minimum": 0.0, "maximum": 5.0 }
+          }
+        },
+        "objects": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "position", "scale", "color_role"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+              "kind": {
+                "type": "string",
+                "enum": ["gear", "pendulum", "track_rail", "sphere", "torus", "cube", "cylinder", "ring", "planet", "diorama_block", "robot_joint", "assembly_part", "chart_bar", "card_panel"]
+              },
+              "position": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -100.0, "maximum": 100.0 } },
+              "rotation_deg": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -3600.0, "maximum": 3600.0 } },
+              "scale": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": 0.01, "maximum": 50.0 } },
+              "color_role": { "type": "string", "enum": ["primary", "secondary", "accent", "text", "metallic_silver", "metallic_brass", "glass"] },
+              "metallic": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+              "roughness": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+              "motion_type": { "type": "string", "enum": ["static", "rotate_continuous", "oscillate", "orbit", "explode_assemble", "pulse", "glide"] },
+              "motion_speed": { "type": "number", "minimum": -10.0, "maximum": 10.0 }
+            }
+          }
+        },
+        "overlays": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text", "start_ms", "end_ms", "position_y_pct"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "text": { "type": "string", "minLength": 1, "maxLength": 140 },
+              "start_ms": { "type": "integer", "minimum": 0, "maximum": 60000 },
+              "end_ms": { "type": "integer", "minimum": 100, "maximum": 60000 },
+              "position_y_pct": { "type": "number", "minimum": 15.0, "maximum": 76.0 },
+              "font_size_px": { "type": "integer", "minimum": 24, "maximum": 120 }
+            }
+          }
+        },
+        "audio_cues": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["cue_id", "cue_type", "start_ms", "end_ms", "gain_db"],
+            "properties": {
+              "cue_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "cue_type": { "type": "string", "enum": ["ambient_drone", "mechanical_click", "whoosh", "impact", "chime", "riser", "narration"] },
+              "start_ms": { "type": "integer", "minimum": 0, "maximum": 60000 },
+              "end_ms": { "type": "integer", "minimum": 50, "maximum": 60000 },
+              "gain_db": { "type": "number", "minimum": -40.0, "maximum": 0.0 }
+            }
+          }
+        },
+        "asset_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": { "type": "string", "minLength": 2, "maxLength": 128 }
+        }
+      }
+    },
+    "required_asset_ids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": { "type": "string", "minLength": 2, "maxLength": 128 }
+    },
+    "risk_mitigations": {
+      "type": "array",
+      "maxItems": 12,
+      "items": { "type": "string", "minLength": 3, "maxLength": 300 }
+    }
+  }
+}

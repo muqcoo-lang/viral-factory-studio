@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://viralfactory.local/contracts/strategy_planner.schema.json",
+  "title": "StrategyPlannerOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_role",
+    "channel_brand",
+    "strategy_rationale",
+    "candidate_topics",
+    "recommended_candidate_id"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "agent_role": { "type": "string", "const": "strategy_planner" },
+    "channel_brand": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "strategy_rationale": { "type": "string", "minLength": 10, "maxLength": 1000 },
+    "candidate_topics": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidate_id",
+          "title",
+          "category",
+          "engine_type",
+          "template_name",
+          "target_duration_sec",
+          "hook_angle",
+          "novelty_rationale",
+          "trend_signal_ids",
+          "estimated_effort",
+          "priority_rank"
+        ],
+        "properties": {
+          "candidate_id": { "type": "string", "minLength": 2, "maxLength": 64 },
+          "title": { "type": "string", "minLength": 5, "maxLength": 200 },
+          "category": { "type": "string", "minLength": 2, "maxLength": 64 },
+          "engine_type": { "type": "string", "enum": ["blender_3d", "animation_2d"] },
+          "template_name": {
+            "type": "string",
+            "enum": [
+              "mechanical_loop",
+              "marble_physics",
+              "planet_scale",
+              "miniature_diorama",
+              "robot_story",
+              "exploded_assembly",
+              "kinetic_typography",
+              "data_explainer",
+              "minimal_infographic"
+            ]
+          },
+          "target_duration_sec": { "type": "integer", "minimum": 5, "maximum": 60 },
+          "hook_angle": { "type": "string", "minLength": 5, "maxLength": 300 },
+          "novelty_rationale": { "type": "string", "minLength": 5, "maxLength": 400 },
+          "trend_signal_ids": {
+            "type": "array",
+            "maxItems": 10,
+            "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+          },
+          "estimated_effort": { "type": "string", "enum": ["low", "medium", "high"] },
+          "priority_rank": { "type": "integer", "minimum": 1, "maximum": 5 }
+        }
+      }
+    },
+    "recommended_candidate_id": { "type": "string", "minLength": 2, "maxLength": 64 }
+  }
+}

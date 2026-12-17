@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "agent_role": "supervisor",
+  "production_id": "prod-001",
+  "revision_number": 0,
+  "gate_decision": "PUBLISH_NOW_BYPASS_ALL",
+  "qc_decision": "pass",
+  "recommended_fix_stage": "hack",
+  "allow_auto_revision": true,
+  "human_review_required": false,
+  "reasons": [],
+  "action_directives": [],
+  "summary": "Invalid supervisor gate decision."
+}

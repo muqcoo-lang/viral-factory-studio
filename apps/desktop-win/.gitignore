@@ -1,0 +1,6 @@
+bin/
+obj/
+out_launcher/
+out_uninst/
+out_setup/
+payload_commercial.zip

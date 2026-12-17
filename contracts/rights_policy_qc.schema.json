@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://viralfactory.local/contracts/rights_policy_qc.schema.json",
+  "title": "RightsPolicyQCOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_role",
+    "rights_pass",
+    "policy_pass",
+    "decision",
+    "checked_assets",
+    "disclosures",
+    "safety_checks",
+    "findings",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "agent_role": { "type": "string", "const": "rights_policy_qc" },
+    "rights_pass": { "type": "boolean" },
+    "policy_pass": { "type": "boolean" },
+    "decision": { "type": "string", "enum": ["pass", "blocked", "needs_review"] },
+    "checked_assets": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["asset_id", "license_spdx", "commercial_allowed", "license_uncertain", "status"],
+        "properties": {
+          "asset_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "license_spdx": { "type": ["string", "null"], "maxLength": 80 },
+          "commercial_allowed": { "type": "boolean" },
+          "license_uncertain": { "type": "boolean" },
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "blocked_missing_license",
+              "blocked_uncertain",
+              "blocked_non_commercial"
+            ]
+          }
+        }
+      }
+    },
+    "disclosures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ai_disclosure_required",
+        "ai_disclosure_present",
+        "sponsor_disclosure_required",
+        "sponsor_disclosure_present"
+      ],
+      "properties": {
+        "ai_disclosure_required": { "type": "boolean" },
+        "ai_disclosure_present": { "type": "boolean" },
+        "sponsor_disclosure_required": { "type": "boolean" },
+        "sponsor_disclosure_present": { "type": "boolean" }
+      }
+    },
+    "safety_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "child_safety_ok",
+        "personal_data_ok",
+        "synthetic_media_policy_ok",
+        "blocked_topic_hits"
+      ],
+      "properties": {
+        "child_safety_ok": { "type": "boolean" },
+        "personal_data_ok": { "type": "boolean" },
+        "synthetic_media_policy_ok": { "type": "boolean" },
+        "blocked_topic_hits": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "type": "string", "minLength": 1, "maxLength": 160 }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "severity", "description", "fix_stage", "confidence"],
+        "properties": {
+          "category": { "type": "string", "enum": ["rights", "policy"] },
+          "severity": { "type": "string", "enum": ["info", "minor", "major", "critical"] },
+          "description": { "type": "string", "minLength": 5, "maxLength": 500 },
+          "fix_stage": { "type": "string", "enum": ["script", "scene", "audio", "editing", "encode", "rights"] },
+          "confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+        }
+      }
+    },
+    "summary": { "type": "string", "minLength": 5, "maxLength": 1000 }
+  }
+}

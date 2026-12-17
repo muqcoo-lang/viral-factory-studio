@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Uninstall-ViralFactoryStudio</AssemblyName>
+    <ApplicationIcon>..\assets\app.ico</ApplicationIcon>
+    <Version>7.0.0</Version>
+    <Product>Viral Factory AI Studio 7.0 — Kaldırma Sihirbazı</Product>
+    <Company>Viral Factory AI</Company>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+</Project>

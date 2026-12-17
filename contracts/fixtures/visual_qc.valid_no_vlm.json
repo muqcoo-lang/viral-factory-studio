@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "agent_role": "visual_qc",
+  "vlm_available": false,
+  "evidence_complete": false,
+  "inspected_frame_ids": [],
+  "visual_craft_score": null,
+  "hook_visual_clarity_score": null,
+  "safe_zone_ok": null,
+  "findings": [
+    {
+      "timestamp_ms": null,
+      "frame_id": null,
+      "severity": "major",
+      "description": "Local VLM model is not downloaded in Lemonade; visual frame inspection could not run, so automatic publication is blocked and human review is required.",
+      "fix_stage": "scene",
+      "confidence": 1.0
+    }
+  ],
+  "unseen_frame_disclaimer": "No frames were inspected by a vision model because no local VLM is installed. Zero claims are made about visual aesthetics.",
+  "summary": "Visual QC incomplete due to missing local VLM; production routed to NEEDS_REVIEW."
+}

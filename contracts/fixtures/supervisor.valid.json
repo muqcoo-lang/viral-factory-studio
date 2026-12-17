@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "agent_role": "supervisor",
+  "production_id": "prod-001",
+  "revision_number": 1,
+  "gate_decision": "NEEDS_REVIEW",
+  "qc_decision": "needs_review",
+  "recommended_fix_stage": null,
+  "allow_auto_revision": false,
+  "human_review_required": true,
+  "reasons": [
+    "Technical QC and Rights/Policy QC passed, but local VLM is unavailable so visual evidence is incomplete."
+  ],
+  "action_directives": [],
+  "summary": "Production routed to NEEDS_REVIEW because VLM visual verification is unavailable."
+}

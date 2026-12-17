@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://viralfactory.local/contracts/creative_director.schema.json",
+  "title": "CreativeDirectorOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_role",
+    "ideas",
+    "selected_idea_id",
+    "selection_rationale",
+    "loop_check_passed",
+    "target_duration_sec"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "agent_role": { "type": "string", "const": "creative_director" },
+    "ideas": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "idea_id",
+          "title",
+          "hook_promise_1_2s",
+          "visual_concept",
+          "payoff_alignment",
+          "seamless_loop_design",
+          "silent_viewing_clarity",
+          "originality_note",
+          "engine_type",
+          "template_name"
+        ],
+        "properties": {
+          "idea_id": { "type": "string", "minLength": 2, "maxLength": 64 },
+          "title": { "type": "string", "minLength": 5, "maxLength": 200 },
+          "hook_promise_1_2s": { "type": "string", "minLength": 10, "maxLength": 300 },
+          "visual_concept": { "type": "string", "minLength": 15, "maxLength": 800 },
+          "payoff_alignment": { "type": "string", "minLength": 10, "maxLength": 400 },
+          "seamless_loop_design": { "type": "string", "minLength": 10, "maxLength": 400 },
+          "silent_viewing_clarity": { "type": "boolean" },
+          "originality_note": { "type": "string", "minLength": 5, "maxLength": 300 },
+          "engine_type": { "type": "string", "enum": ["blender_3d", "animation_2d"] },
+          "template_name": {
+            "type": "string",
+            "enum": [
+              "mechanical_loop",
+              "marble_physics",
+              "planet_scale",
+              "miniature_diorama",
+              "robot_story",
+              "exploded_assembly",
+              "kinetic_typography",
+              "data_explainer",
+              "minimal_infographic"
+            ]
+          }
+        }
+      }
+    },
+    "selected_idea_id": { "type": "string", "minLength": 2, "maxLength": 64 },
+    "selection_rationale": { "type": "string", "minLength": 10, "maxLength": 600 },
+    "loop_check_passed": { "type": "boolean" },
+    "target_duration_sec": { "type": "integer", "minimum": 5, "maximum": 60 }
+  }
+}

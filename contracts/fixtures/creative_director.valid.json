@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "agent_role": "creative_director",
+  "ideas": [
+    {
+      "idea_id": "idea_1",
+      "title": "Planetary Gear Ratio Convergence",
+      "hook_promise_1_2s": "Three nested brass gears start completely misaligned and visibly pull toward a single golden alignment notch.",
+      "visual_concept": "Precision machined brass and slate steel planetary gears rotating under three-point studio light, culminating in a synchronized alignment pulse before looping smoothly.",
+      "payoff_alignment": "At 12 seconds all three laser-etched indices align vertically with a crisp harmonic click and warm rim glow.",
+      "seamless_loop_design": "All rotational velocities are integer multiples of 360 degrees over the 18-second period so frame 540 matches frame 0 identically.",
+      "silent_viewing_clarity": true,
+      "originality_note": "Custom 3:5:7 tooth ratio creates a visually rare alignment pattern.",
+      "engine_type": "blender_3d",
+      "template_name": "mechanical_loop"
+    },
+    {
+      "idea_id": "idea_2",
+      "title": "Isochronous Pendulum Wave Cascade",
+      "hook_promise_1_2s": "Twelve suspended metallic spheres release simultaneously and immediately split into a double helix wave.",
+      "visual_concept": "Minimalist dark-anodized frame holding tuned pendulums cycling from chaos to geometric wave patterns.",
+      "payoff_alignment": "Spheres reconverge into a single crisp straight line at the finale.",
+      "seamless_loop_design": "Period ratios finish full integer cycles exactly on the final frame.",
+      "silent_viewing_clarity": true,
+      "originality_note": "Vertical macro framing emphasizes depth-of-field shimmer.",
+      "engine_type": "blender_3d",
+      "template_name": "marble_physics"
+    },
+    {
+      "idea_id": "idea_3",
+      "title": "Exploded Watch Escapement Reassembly",
+      "hook_promise_1_2s": "Floating precision parts burst outward in the opening second then snap magnetically into a ticking core.",
+      "visual_concept": "Clean engineering teardown hovering over matte slate surface with subtle accent callouts.",
+      "payoff_alignment": "Final jewel pin drops into place and starts a crisp mechanical beat.",
+      "seamless_loop_design": "Camera orbits smoothly back to start as casing expands cleanly.",
+      "silent_viewing_clarity": true,
+      "originality_note": "Focuses on tactile metallic bevel reflections rather than noisy graphics.",
+      "engine_type": "blender_3d",
+      "template_name": "exploded_assembly"
+    }
+  ],
+  "selected_idea_id": "idea_1",
+  "selection_rationale": "Idea 1 delivers the clearest 1-second visual curiosity gap, guaranteed mathematical loop symmetry, and crisp visual contrast on mobile screens without needing voiceover.",
+  "loop_check_passed": true,
+  "target_duration_sec": 18
+}

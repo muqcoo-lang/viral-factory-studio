@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "agent_role": "rights_policy_qc",
+  "rights_pass": false,
+  "policy_pass": true,
+  "decision": "blocked",
+  "checked_assets": [
+    {
+      "asset_id": "procedural-blender-kit-v1",
+      "license_spdx": "CC0-1.0",
+      "commercial_allowed": true,
+      "license_uncertain": false,
+      "status": "approved"
+    },
+    {
+      "asset_id": "unverified-bgm-clip-99",
+      "license_spdx": null,
+      "commercial_allowed": false,
+      "license_uncertain": true,
+      "status": "blocked_missing_license"
+    }
+  ],
+  "disclosures": {
+    "ai_disclosure_required": true,
+    "ai_disclosure_present": true,
+    "sponsor_disclosure_required": false,
+    "sponsor_disclosure_present": false
+  },
+  "safety_checks": {
+    "child_safety_ok": true,
+    "personal_data_ok": true,
+    "synthetic_media_policy_ok": true,
+    "blocked_topic_hits": []
+  },
+  "findings": [
+    {
+      "category": "rights",
+      "severity": "critical",
+      "description": "Asset unverified-bgm-clip-99 has no verified license record; publication is strictly blocked.",
+      "fix_stage": "rights",
+      "confidence": 1.0
+    }
+  ],
+  "summary": "Blocked due to missing asset license for unverified-bgm-clip-99."
+}

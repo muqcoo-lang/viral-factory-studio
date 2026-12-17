@@ -1,0 +1,430 @@
+{
+  "id": "vf-wf07-targeted-revision",
+  "name": "WF07 — Targeted Revision Router (<=3 Revision Cap)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "b6ee020e-7f5e-5803-9ecb-34785d784d77",
+      "name": "Schedule Every 15 Min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        240
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "notes": "REVISION durumundaki üretimleri hedefli düzeltmeye yönlendirir / Routes REVISION items every 15m.",
+      "notesInFlow": true
+    },
+    {
+      "id": "faf6450f-9011-5667-bba0-d65a987c20ae",
+      "name": "Targeted Revision Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        420
+      ],
+      "webhookId": "911c53fd-1c0d-569d-ac3a-071896b75b1f",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vf-wf07-revision",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "notes": "QC bulgusuna göre anında hedefli revizyon tetikler / Immediate revision trigger. [Requires X-VF-Webhook-Secret]",
+      "notesInFlow": true
+    },
+    {
+      "id": "bb5e359e-bf67-5fa1-a852-ad37fd6a6b8e",
+      "name": "Sign Revision Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        320
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function computeHmacSha256(secret, message) {\n  try {\n    const crypto = require('crypto');\n    return crypto.createHmac('sha256', String(secret)).update(String(message), 'utf8').digest('hex');\n  } catch (_) {\n    // Pure-JS UTF-8 + SHA-256 + HMAC-SHA256 fallback (byte-identical to Node crypto & Python hashlib)\n    function utf8Bytes(str) {\n      const out = [];\n      for (let i = 0; i < str.length; i++) {\n        let c = str.charCodeAt(i);\n        if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {\n          const c2 = str.charCodeAt(++i);\n          c = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);\n        }\n        if (c < 0x80) out.push(c);\n        else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));\n        else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));\n        else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));\n      }\n      return out;\n    }\n    function sha256Bytes(bytes) {\n      const K = [\n        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,\n        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,\n        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,\n        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,\n        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,\n        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,\n        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,\n        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2\n      ];\n      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];\n      const m = bytes.slice();\n      const bitLen = m.length * 8;\n      m.push(0x80);\n      while ((m.length % 64) !== 56) m.push(0);\n      const hi = Math.floor(bitLen / 0x100000000);\n      const lo = bitLen >>> 0;\n      m.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);\n      const w = new Int32Array(64);\n      const r = (x, n) => (x >>> n) | (x << (32 - n));\n      for (let i = 0; i < m.length; i += 64) {\n        for (let j = 0; j < 16; j++) w[j] = (m[i+j*4]<<24)|(m[i+j*4+1]<<16)|(m[i+j*4+2]<<8)|m[i+j*4+3];\n        for (let j = 16; j < 64; j++) {\n          const s0 = r(w[j-15],7)^r(w[j-15],18)^(w[j-15]>>>3);\n          const s1 = r(w[j-2],17)^r(w[j-2],19)^(w[j-2]>>>10);\n          w[j] = (w[j-16]+s0+w[j-7]+s1)|0;\n        }\n        let [a,b,c,d,e,f,g,h] = H;\n        for (let j = 0; j < 64; j++) {\n          const S1 = r(e,6)^r(e,11)^r(e,25);\n          const ch = (e&f)^((~e)&g);\n          const t1 = (h+S1+ch+K[j]+w[j])|0;\n          const S0 = r(a,2)^r(a,13)^r(a,22);\n          const maj = (a&b)^(a&c)^(b&c);\n          const t2 = (S0+maj)|0;\n          h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;\n        }\n        H = [(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];\n      }\n      const out = [];\n      for (const v of H) out.push((v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255);\n      return out;\n    }\n    let key = utf8Bytes(String(secret));\n    if (key.length > 64) key = sha256Bytes(key);\n    while (key.length < 64) key.push(0);\n    const ipad = key.map(b => b ^ 0x36);\n    const opad = key.map(b => b ^ 0x5c);\n    const inner = sha256Bytes(ipad.concat(utf8Bytes(String(message))));\n    const outer = sha256Bytes(opad.concat(inner));\n    return outer.map(b => b.toString(16).padStart(2, '0')).join('');\n  }\n}\n\nfunction makeNonce() {\n  try {\n    return require('crypto').randomBytes(16).toString('hex');\n  } catch (_) {\n    return Date.now().toString(16) + '-' + Math.random().toString(16).slice(2) + '-' + Math.random().toString(16).slice(2);\n  }\n}\n\nfunction assertWebhookSecretIfHttp() {\n  try {\n    const first = $input.first();\n    const j = first && first.json ? first.json : null;\n    if (j && j.headers && typeof j.headers === 'object') {\n      const expected = String($env.VF_N8N_WEBHOOK_SECRET || '').trim();\n      const hdrs = j.headers;\n      const provided = String(hdrs['x-vf-webhook-secret'] || hdrs['X-VF-Webhook-Secret'] || '').trim();\n      if (!expected || !provided || provided.length !== expected.length) {\n        throw new Error('UNAUTHORIZED_WEBHOOK: Missing or invalid X-VF-Webhook-Secret header');\n      }\n      let diff = 0;\n      for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ provided.charCodeAt(i);\n      if (diff !== 0) {\n        throw new Error('UNAUTHORIZED_WEBHOOK: Invalid X-VF-Webhook-Secret header');\n      }\n    }\n  } catch (err) {\n    if (String(err && err.message || '').startsWith('UNAUTHORIZED_WEBHOOK')) throw err;\n  }\n}\n\nfunction buildSignedRequest(path, payloadObj, method) {\n  assertWebhookSecretIfHttp();\n  const apiUrl = ($env.VF_CONTROL_API_URL || 'http://127.0.0.1:8787').replace(/\\/+$/, '');\n  const secret = $env.VF_WORKER_HMAC_SECRET || '';\n  const bodyJson = payloadObj === null || payloadObj === undefined ? '' : JSON.stringify(payloadObj);\n  const resolvedMethod = String(method || (payloadObj === null || payloadObj === undefined ? 'GET' : 'POST')).toUpperCase();\n  const timestamp = String(Math.floor(Date.now() / 1000));\n  const nonce = makeNonce();\n  const signature = computeHmacSha256(secret, `${timestamp}.${nonce}.${resolvedMethod}.${path}.${bodyJson}`);\n  return {\n    apiUrl,\n    url: `${apiUrl}${path}`,\n    path,\n    bodyJson,\n    timestamp,\n    nonce,\n    signature,\n  };\n}\n\nreturn [{ json: buildSignedRequest('/api/v1/productions?status=REVISION&limit=5', null) }];"
+      },
+      "notes": "Revizyon bekleyen üretimleri imzalı sorgular / Queries REVISION productions.",
+      "notesInFlow": true
+    },
+    {
+      "id": "5d4b549d-c190-5c74-a401-f3a259e54dc7",
+      "name": "Fetch REVISION Productions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        320
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-VF-Timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "X-VF-Signature",
+              "value": "={{ $json.signature }}"
+            },
+            {
+              "name": "X-VF-Nonce",
+              "value": "={{ $json.nonce }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "notes": "Revizyon aşamasındaki üretimleri okur / Fetches REVISION productions.",
+      "notesInFlow": true,
+      "retryOnFail": false,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "3ea87029-e4cf-509f-8033-8b5af7b7b1f6",
+      "name": "Enforce Max 3 Revision Cap",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        320
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function computeHmacSha256(secret, message) {\n  try {\n    const crypto = require('crypto');\n    return crypto.createHmac('sha256', String(secret)).update(String(message), 'utf8').digest('hex');\n  } catch (_) {\n    // Pure-JS UTF-8 + SHA-256 + HMAC-SHA256 fallback (byte-identical to Node crypto & Python hashlib)\n    function utf8Bytes(str) {\n      const out = [];\n      for (let i = 0; i < str.length; i++) {\n        let c = str.charCodeAt(i);\n        if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {\n          const c2 = str.charCodeAt(++i);\n          c = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);\n        }\n        if (c < 0x80) out.push(c);\n        else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));\n        else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));\n        else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));\n      }\n      return out;\n    }\n    function sha256Bytes(bytes) {\n      const K = [\n        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,\n        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,\n        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,\n        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,\n        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,\n        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,\n        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,\n        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2\n      ];\n      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];\n      const m = bytes.slice();\n      const bitLen = m.length * 8;\n      m.push(0x80);\n      while ((m.length % 64) !== 56) m.push(0);\n      const hi = Math.floor(bitLen / 0x100000000);\n      const lo = bitLen >>> 0;\n      m.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);\n      const w = new Int32Array(64);\n      const r = (x, n) => (x >>> n) | (x << (32 - n));\n      for (let i = 0; i < m.length; i += 64) {\n        for (let j = 0; j < 16; j++) w[j] = (m[i+j*4]<<24)|(m[i+j*4+1]<<16)|(m[i+j*4+2]<<8)|m[i+j*4+3];\n        for (let j = 16; j < 64; j++) {\n          const s0 = r(w[j-15],7)^r(w[j-15],18)^(w[j-15]>>>3);\n          const s1 = r(w[j-2],17)^r(w[j-2],19)^(w[j-2]>>>10);\n          w[j] = (w[j-16]+s0+w[j-7]+s1)|0;\n        }\n        let [a,b,c,d,e,f,g,h] = H;\n        for (let j = 0; j < 64; j++) {\n          const S1 = r(e,6)^r(e,11)^r(e,25);\n          const ch = (e&f)^((~e)&g);\n          const t1 = (h+S1+ch+K[j]+w[j])|0;\n          const S0 = r(a,2)^r(a,13)^r(a,22);\n          const maj = (a&b)^(a&c)^(b&c);\n          const t2 = (S0+maj)|0;\n          h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;\n        }\n        H = [(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];\n      }\n      const out = [];\n      for (const v of H) out.push((v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255);\n      return out;\n    }\n    let key = utf8Bytes(String(secret));\n    if (key.length > 64) key = sha256Bytes(key);\n    while (key.length < 64) key.push(0);\n    const ipad = key.map(b => b ^ 0x36);\n    const opad = key.map(b => b ^ 0x5c);\n    const inner = sha256Bytes(ipad.concat(utf8Bytes(String(message))));\n    const outer = sha256Bytes(opad.concat(inner));\n    return outer.map(b => b.toString(16).padStart(2, '0')).join('');\n  }\n}\n\nfunction makeNonce() {\n  try {\n    return require('crypto').randomBytes(16).toString('hex');\n  } catch (_) {\n    return Date.now().toString(16) + '-' + Math.random().toString(16).slice(2) + '-' + Math.random().toString(16).slice(2);\n  }\n}\n\nfunction assertWebhookSecretIfHttp() {\n  try {\n    const first = $input.first();\n    const j = first && first.json ? first.json : null;\n    if (j && j.headers && typeof j.headers === 'object') {\n      const expected = String($env.VF_N8N_WEBHOOK_SECRET || '').trim();\n      const hdrs = j.headers;\n      const provided = String(hdrs['x-vf-webhook-secret'] || hdrs['X-VF-Webhook-Secret'] || '').trim();\n      if (!expected || !provided || provided.length !== expected.length) {\n        throw new Error('UNAUTHORIZED_WEBHOOK: Missing or invalid X-VF-Webhook-Secret header');\n      }\n      let diff = 0;\n      for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ provided.charCodeAt(i);\n      if (diff !== 0) {\n        throw new Error('UNAUTHORIZED_WEBHOOK: Invalid X-VF-Webhook-Secret header');\n      }\n    }\n  } catch (err) {\n    if (String(err && err.message || '').startsWith('UNAUTHORIZED_WEBHOOK')) throw err;\n  }\n}\n\nfunction buildSignedRequest(path, payloadObj, method) {\n  assertWebhookSecretIfHttp();\n  const apiUrl = ($env.VF_CONTROL_API_URL || 'http://127.0.0.1:8787').replace(/\\/+$/, '');\n  const secret = $env.VF_WORKER_HMAC_SECRET || '';\n  const bodyJson = payloadObj === null || payloadObj === undefined ? '' : JSON.stringify(payloadObj);\n  const resolvedMethod = String(method || (payloadObj === null || payloadObj === undefined ? 'GET' : 'POST')).toUpperCase();\n  const timestamp = String(Math.floor(Date.now() / 1000));\n  const nonce = makeNonce();\n  const signature = computeHmacSha256(secret, `${timestamp}.${nonce}.${resolvedMethod}.${path}.${bodyJson}`);\n  return {\n    apiUrl,\n    url: `${apiUrl}${path}`,\n    path,\n    bodyJson,\n    timestamp,\n    nonce,\n    signature,\n  };\n}\n\nconst raw = $input.first().json || {};\nconst items = Array.isArray(raw) ? raw : (raw.items || raw.productions || []);\nif (!items.length) {\n  return [{ json: { shouldRevise: false, shouldEscalate: false } }];\n}\nreturn items.map(prod => {\n  const curRev = Number(prod.current_revision || 1);\n  const maxRev = Math.min(3, Number(prod.max_revisions || 3));\n  if (curRev < maxRev) {\n    const nextRev = curRev + 1;\n    const payload = {\n      production_id: prod.id,\n      job_type: 'revision',\n      priority: 35,\n      requires_gpu: true,\n      idempotency_key: `rev:${prod.id}:r${nextRev}`,\n      payload: { target_revision: nextRev, targeted_stage_only: true },\n    };\n    return { json: { shouldRevise: true, shouldEscalate: false, production_id: prod.id, ...buildSignedRequest('/api/v1/jobs/enqueue', payload) } };\n  }\n  const escPayload = {\n    production_id: prod.id,\n    reason: `Max revision cap (${maxRev}) reached; human review required (QC-06).`,\n  };\n  return { json: { shouldRevise: false, shouldEscalate: true, production_id: prod.id, ...buildSignedRequest('/api/v1/productions/escalate-review', escPayload) } };\n});"
+      },
+      "notes": "QC-06 kuralı: en fazla 3 otomatik revizyon; sınır dolduysa NEEDS_REVIEW kuyruğuna aktarır.",
+      "notesInFlow": true
+    },
+    {
+      "id": "81fd3b10-7961-5cfc-bad3-abfafd5e6c9b",
+      "name": "Within Revision Budget?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1180,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8d6431ab-9656-5cd3-bffa-1c239eea1710",
+              "leftValue": "={{ $json.shouldRevise }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "Revizyon hakkı kaldıysa hedefli düzeltme başlatır / Routes within <=3 budget.",
+      "notesInFlow": true
+    },
+    {
+      "id": "44cb14c2-63f2-5987-af35-4625c4e20aec",
+      "name": "Enqueue Targeted Revision",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        180
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-VF-Timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "X-VF-Signature",
+              "value": "={{ $json.signature }}"
+            },
+            {
+              "name": "X-VF-Nonce",
+              "value": "={{ $json.nonce }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.bodyJson }}"
+      },
+      "notes": "Yalnız sorunlu aşamayı yeniden üreten hedefli revizyon işi açar / Enqueues targeted revision.",
+      "notesInFlow": true,
+      "retryOnFail": false,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "27cc61c6-8969-5793-9694-ec487ebd4c78",
+      "name": "Cap Reached Escalate?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        380
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3eeed8e6-d7d7-563e-b6be-1aab9a82e7f0",
+              "leftValue": "={{ $json.shouldEscalate }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "Revizyon sınırı dolduysa insan incelemesine taşır / Escalates exhausted revisions.",
+      "notesInFlow": true
+    },
+    {
+      "id": "edd8a2b7-0d5b-56ff-ac1c-4e2d8de33b4b",
+      "name": "Escalate To NEEDS_REVIEW",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        320
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-VF-Timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "X-VF-Signature",
+              "value": "={{ $json.signature }}"
+            },
+            {
+              "name": "X-VF-Nonce",
+              "value": "={{ $json.nonce }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.bodyJson }}"
+      },
+      "notes": "Üretimi NEEDS_REVIEW durumuna geçirir / Transitions exhausted production to NEEDS_REVIEW.",
+      "notesInFlow": true,
+      "retryOnFail": false,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "e18a1dd0-b063-5c4d-9fe6-a6423b965fca",
+      "name": "No Revisions Pending",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1700,
+        480
+      ],
+      "parameters": {},
+      "notes": "İşlenecek revizyon yok / Idle.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Schedule Every 15 Min": {
+      "main": [
+        [
+          {
+            "node": "Sign Revision Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Targeted Revision Webhook": {
+      "main": [
+        [
+          {
+            "node": "Sign Revision Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign Revision Query": {
+      "main": [
+        [
+          {
+            "node": "Fetch REVISION Productions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch REVISION Productions": {
+      "main": [
+        [
+          {
+            "node": "Enforce Max 3 Revision Cap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enforce Max 3 Revision Cap": {
+      "main": [
+        [
+          {
+            "node": "Within Revision Budget?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Within Revision Budget?": {
+      "main": [
+        [
+          {
+            "node": "Enqueue Targeted Revision",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cap Reached Escalate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cap Reached Escalate?": {
+      "main": [
+        [
+          {
+            "node": "Escalate To NEEDS_REVIEW",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Revisions Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Istanbul",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "errorWorkflow": "vf-wf13-error-handler"
+  },
+  "versionId": "54cabf96-165b-564f-a68b-6ee7da55415f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "viral-factory-ai-studio"
+  },
+  "tags": [
+    {
+      "id": "d3383580-ded5-51c7-b77a-2dd58746746e",
+      "name": "viral-factory"
+    },
+    {
+      "id": "df06b8b1-0d46-54b9-99ad-ad6477d2fe66",
+      "name": "revision"
+    }
+  ]
+}

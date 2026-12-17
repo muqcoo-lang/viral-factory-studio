@@ -1,0 +1,94 @@
+# Runtime binaries & isolated virtual environments
+runtime/
+third_party/
+
+# Mutable local state, DB data, n8n data, encrypted secrets, logs, backups
+/data/
+/media/
+
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+
+# Node / Frontend
+node_modules/
+apps/studio/dist/
+apps/studio/.vite/
+*.tsbuildinfo
+
+# Test artifacts & reports generated locally
+playwright-report/
+test-results/
+coverage/
+*.log
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Source distribution exclusions
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.dpapi
+*.sqlite*
+*.db
+*.db-*
+*.pgdump
+*.bak
+*.pdb
+*.exe
+*.dll
+*.zip
+*.7z
+*.msi
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.gguf
+*.safetensors
+*.pt
+*.onnx
+*.pth
+*.webm
+*.user
+*.suo
+*.publishsettings
+*.local.json
+**/secrets/
+**/backups/
+**/logs/
+**/voice_clones/
+**/evidence/
+**/bin/
+**/obj/
+**/out_*/
+.idea/
+.vscode/
+.vs/
+.gemini/
+.venv*/
+.dev-state/
+release/
+credentials*.json
+client_secret*.json
+token.json
+vf_install_config.json
+
+.vf-download-*/

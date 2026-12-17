@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "agent_role": "viral_analyst",
+  "score_type": "guaranteed_viral_probability",
+  "disclaimer": "100% viral!",
+  "criteria": {
+    "hook_strength": 150.0,
+    "retention_pacing": 90.0,
+    "originality": 90.0,
+    "visual_craft": 100.0,
+    "payoff_satisfaction": 90.0,
+    "rewatch_share_value": 90.0,
+    "audience_trend_fit": 90.0,
+    "audio_silent_effectiveness": 90.0
+  },
+  "viral_heuristic_score": 105.0,
+  "confidence": 1.5,
+  "missing_criteria": [],
+  "top_revisions": [],
+  "summary": "Invalid out-of-range test fixture.",
+  "extra_forbidden_field": true
+}

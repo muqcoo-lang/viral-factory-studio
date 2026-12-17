@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://viralfactory.local/contracts/visual_qc.schema.json",
+  "title": "VisualQCOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_role",
+    "vlm_available",
+    "evidence_complete",
+    "inspected_frame_ids",
+    "visual_craft_score",
+    "hook_visual_clarity_score",
+    "safe_zone_ok",
+    "findings",
+    "unseen_frame_disclaimer",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "agent_role": { "type": "string", "const": "visual_qc" },
+    "vlm_available": { "type": "boolean" },
+    "evidence_complete": { "type": "boolean" },
+    "inspected_frame_ids": {
+      "type": "array",
+      "maxItems": 200,
+      "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+    },
+    "visual_craft_score": { "type": ["number", "null"], "minimum": 0.0, "maximum": 100.0 },
+    "hook_visual_clarity_score": { "type": ["number", "null"], "minimum": 0.0, "maximum": 100.0 },
+    "safe_zone_ok": { "type": ["boolean", "null"] },
+    "findings": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["timestamp_ms", "frame_id", "severity", "description", "fix_stage", "confidence"],
+        "properties": {
+          "timestamp_ms": { "type": ["integer", "null"], "minimum": 0, "maximum": 3600000 },
+          "frame_id": { "type": ["string", "null"], "maxLength": 64 },
+          "severity": { "type": "string", "enum": ["info", "minor", "major", "critical"] },
+          "description": { "type": "string", "minLength": 5, "maxLength": 500 },
+          "fix_stage": { "type": "string", "enum": ["script", "scene", "audio", "editing", "encode", "rights"] },
+          "confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+        }
+      }
+    },
+    "unseen_frame_disclaimer": { "type": "string", "minLength": 10, "maxLength": 400 },
+    "summary": { "type": "string", "minLength": 5, "maxLength": 1000 }
+  }
+}

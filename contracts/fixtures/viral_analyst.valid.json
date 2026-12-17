@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "agent_role": "viral_analyst",
+  "score_type": "heuristic_not_probability",
+  "disclaimer": "This score is an internal heuristic rubric estimate only, NOT a viral probability or guaranteed performance prediction.",
+  "criteria": {
+    "hook_strength": 88.0,
+    "retention_pacing": 84.0,
+    "originality": 86.0,
+    "visual_craft": null,
+    "payoff_satisfaction": 85.0,
+    "rewatch_share_value": 89.0,
+    "audience_trend_fit": 78.0,
+    "audio_silent_effectiveness": 90.0
+  },
+  "viral_heuristic_score": 85.8,
+  "confidence": 0.72,
+  "missing_criteria": ["visual_craft"],
+  "top_revisions": [
+    {
+      "priority": 1,
+      "target_stage": "scene",
+      "criterion": "hook_strength",
+      "action": "Increase accent rim light contrast on the alignment notch during frames 0-45.",
+      "expected_impact": "Improves opening 1.5s focal readability on small vertical screens."
+    }
+  ],
+  "summary": "Strong structural loop and silent clarity; visual_craft left null pending VLM frame verification."
+}

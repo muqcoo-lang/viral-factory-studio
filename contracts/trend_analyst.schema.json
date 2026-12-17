@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://viralfactory.local/contracts/trend_analyst.schema.json",
+  "title": "TrendAnalystOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "agent_role",
+    "mode",
+    "analysis_summary",
+    "clusters",
+    "rejected_signals",
+    "injection_alerts"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "agent_role": { "type": "string", "const": "trend_analyst" },
+    "mode": { "type": "string", "enum": ["live_signals", "evergreen_fallback"] },
+    "analysis_summary": { "type": "string", "minLength": 10, "maxLength": 1200 },
+    "clusters": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cluster_id",
+          "topic",
+          "signal_ids",
+          "evidence_basis",
+          "is_verified_live_trend",
+          "audience_fit_score",
+          "saturation_risk",
+          "content_gap_opportunity",
+          "confidence"
+        ],
+        "properties": {
+          "cluster_id": { "type": "string", "minLength": 2, "maxLength": 64 },
+          "topic": { "type": "string", "minLength": 3, "maxLength": 200 },
+          "signal_ids": {
+            "type": "array",
+            "maxItems": 20,
+            "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+          },
+          "evidence_basis": { "type": "string", "minLength": 5, "maxLength": 400 },
+          "is_verified_live_trend": { "type": "boolean" },
+          "audience_fit_score": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+          "saturation_risk": { "type": "string", "enum": ["low", "medium", "high"] },
+          "content_gap_opportunity": { "type": "string", "minLength": 5, "maxLength": 400 },
+          "confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+        }
+      }
+    },
+    "rejected_signals": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["signal_id", "reason"],
+        "properties": {
+          "signal_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "reason": { "type": "string", "minLength": 3, "maxLength": 300 }
+        }
+      }
+    },
+    "injection_alerts": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+    }
+  }
+}

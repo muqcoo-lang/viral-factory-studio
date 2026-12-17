@@ -1,0 +1,36 @@
+{
+  "dsl_version": "1.0.0",
+  "engine_type": "blender_3d",
+  "template_name": "mechanical_loop",
+  "seed": -5,
+  "render_profile": "ultra_invalid",
+  "resolution": { "width": 1080, "height": 1920 },
+  "fps": 45,
+  "duration_sec": 120.0,
+  "loop_seamless": true,
+  "samples": 500,
+  "palette": {
+    "background": "not-a-hex",
+    "primary": "#1E2430",
+    "secondary": "#4DA3FF",
+    "accent": "#E8A838",
+    "text": "#F5F7FA"
+  },
+  "camera": {
+    "move_type": "orbit",
+    "focal_length_mm": 50.0,
+    "distance": 8.5,
+    "elevation_deg": 24.0
+  },
+  "lighting": {
+    "preset": "studio_three_point",
+    "key_intensity": 800.0,
+    "fill_intensity": 320.0,
+    "rim_intensity": 520.0
+  },
+  "objects": [],
+  "overlays": [],
+  "audio_cues": [],
+  "asset_ids": [],
+  "arbitrary_python_exec": "import os; os.system('calc')"
+}
