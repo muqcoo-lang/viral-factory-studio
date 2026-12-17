@@ -31,7 +31,9 @@ npm --prefix apps/studio test -- --maxWorkers=2 --minWorkers=1
 
 Gerçek video üretiminde FFmpeg, model ağırlıkları, uygun GPU sürücüsü ve seçilen akışa göre Blender veya yerel model sunucusu gerekebilir. Bunlar kaynak paketinde yok. Windows kurulumunu ve GPU ile uçtan uca üretimi kendi test ortamında ayrıca doğrula.
 
-Kök dizindeki LICENSE dosyası varsa proje kodu için oradaki koşullar geçerlidir. Yoksa yeniden dağıtım için hak sahibinden izin al. Dış bileşenlerin koşulları ayrıca değerlendirilir.
+## Lisans
+
+Projenin özgün kaynak kodu [MIT lisansıyla](LICENSE) yayımlanır. Üçüncü taraf kütüphaneler, araçlar, modeller ve medya kendi lisanslarına tabidir. [Üçüncü taraf bildirimlerini](THIRD_PARTY_NOTICES.txt) ve ayrıca indirdiğin bileşenlerin koşullarını incele.
 
 ## Kurulum Merkezi
 

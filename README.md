@@ -45,7 +45,7 @@ The portable tests use temporary state. Other suites may need a disposable Windo
 
 ## Distribution
 
-Review [third-party notices](THIRD_PARTY_NOTICES.txt) and the actual license files for the runtimes and model weights you choose. This preview has no signed installer. Project licensing is governed by the root LICENSE file when present. If absent, obtain permission from the copyright holders before redistribution.
+The project's original source code is available under the [MIT License](LICENSE). Third-party libraries, tools, model weights and media retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.txt) and the licenses for any separate downloads. This preview does not include a signed installer.
 
 ## Windows component manager
 
